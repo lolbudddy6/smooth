@@ -235,7 +235,10 @@ pub fn place(args: &[String]) {
     let mut d = data(crate::util::hwnd(h as isize));
     d.uEdge = edge as u32;
     d.rc = RECT { left: left as i32, top: top as i32, right: right as i32, bottom: bottom as i32 };
-    // No ABM_QUERYPOS: the bar's place is fixed, only the reservation matters.
+    // Ask first, then claim: without ABM_QUERYPOS Windows ignores the reservation
+    // on some systems and maximised windows slide under the bar.
+    unsafe { SHAppBarMessage(ABM_QUERYPOS, &mut d) };
+    d.rc = RECT { left: left as i32, top: top as i32, right: right as i32, bottom: bottom as i32 };
     unsafe { SHAppBarMessage(ABM_SETPOS, &mut d) };
 }
 
